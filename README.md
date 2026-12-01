@@ -51,6 +51,19 @@ flowchart LR
     evals -->|评测达标后晋级| lifecycle
 ```
 
+## 系统架构与核心图解
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/rag_system_architecture_202612.png" alt="CDSS 全栈分层系统架构" width="100%"><br><sub>React + FastAPI + Qdrant + SQLite 全栈分层架构</sub></td>
+    <td width="50%"><img src="assets/rag_flow_202612.png" alt="六步问答时序与生成前范围判定" width="100%"><br><sub>六步问答时序：混合检索、生成前范围判官与缓冲校验</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/rag_boundary_matrix_202612.png" alt="来源层级与引用核验正交矩阵" width="100%"><br><sub>正交矩阵：来源层级 (provenance) × 引用核验 (support_status)</sub></td>
+    <td width="50%"><img src="assets/rag_knowledge_lifecycle_202612.png" alt="资料版本双轴状态机" width="100%"><br><sub>资料生命周期：索引状态 × 业务审核状态双轴隔离</sub></td>
+  </tr>
+</table>
+
 ## 个人记忆与数据生命周期
 
 个人记忆用于保存用户明确表达的工作背景、习惯和任务偏好，默认关闭，使用与学习分别由用户主动开启。记忆不是制度证据，不能替代规程原文；当前问题的明确要求与回答格式偏好始终优先。
@@ -66,7 +79,16 @@ flowchart LR
 
 ## 当前状态
 
-截至 **2026-11-28**，生产运行版本为 `health-gate-readiness-4435321-20261128`。Prompt 真实流量健康门已部署，管理页与激活写门共用同一健康投影；候选仍保持 **1% 灰度且未激活**，因为尚无获批流量健康策略，真实候选/基线样本均为 0。此前 claims-first 发布批次的 Agent 工程 UAT 为 **1,779 项检查，1,779 PASS / 0 FAIL / 0 NOT RUN**，生产真实问答回归均返回带制度引用的正式回答，记忆、资料、登录与健康探针正常。用户已明确由机构负责人承担后果并放弃后续人工评审；本项目未做独立安全/隐私评审、真实人类临床 UAT 或临床签核，不宣称医学认证或临床有效性。
+截至 **2026-12-01**，腾讯云生产环境已完成最新 `retrieval-attribution` 发布切换（前序 `health-gate-readiness-4435321-20261128` 与 `personal-memory` 发布目录同在云端就绪），服务 active。线上 `/api/health` 实测已开启 **Claims-first 逐条声明优先核验**（`answer_claims_first_enabled`）、**Evidence Judge 证据裁判**（`evidence_judge_enabled`）、**证据充分性闸门**、**回答呈现与调查面板**及**工作草稿呈现**。Prompt 真实流量健康门与灰度框架已部署，当前保持 baseline 运行（候选保持 **1% 灰度且未激活**，真实候选/基线样本为 0）。此前 claims-first 发布批次的 Agent 工程 UAT 为 **1,779 项检查，1,779 PASS / 0 FAIL / 0 NOT RUN**；本项目未做独立安全/隐私评审、真实人类临床 UAT 或临床签核，不宣称医学认证或临床有效性。
+
+### Prompt 声明驱动流水线与运行观测（脱敏界面实拍）
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/rag_prompt_pipeline_202612.png" alt="Prompt 声明驱动流水线管理" width="100%"><br><sub>Prompt 管理：追问改写 ➔ 混合检索 ➔ 声明抽取 ➔ 范围判定 ➔ 声明组装</sub></td>
+    <td width="50%"><img src="assets/rag_eval_board_202612.png" alt="效果与成本看板及逐请求运行观测" width="100%"><br><sub>效果与成本看板：隔离私有评测快照，记录模型/Prompt/检索与时延</sub></td>
+  </tr>
+</table>
 
 ## 一次临床循证问答与因果核验如何发生
 
